@@ -2,29 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
 
-export default function Categories() {
+const CATEGORIES = [
+  'Kung Fu Panda',
+  'The Lion King',
+  'Madagascar',
+  'Zootopia',
+  'Ice Age',
+  'Finding Nemo',
+  'Garfield',
+  'Paddington',
+];
+
+export default function Categories({ toggleWatchlist, isInWatchlist }) {
   const [selectedCategory, setSelectedCategory] = useState('Kung Fu Panda');
   const [categoryMovies, setCategoryMovies] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  const categories = [
-    'Kung Fu Panda', 
-    'The Lion King', 
-    'Madagascar', 
-    'Zootopia', 
-    'Ice Age', 
-    'Finding Nemo', 
-    'Garfield', 
-    'Paddington'
-  ];
 
   const loadCategory = async (movieName) => {
     setSelectedCategory(movieName);
     setLoading(true);
     try {
-      const response = await fetch(`https://www.omdbapi.com/?s=${movieName}&type=movie&apikey=trilogy`);
+      const response = await fetch(
+        `https://www.omdbapi.com/?s=${encodeURIComponent(movieName)}&type=movie&apikey=trilogy`
+      );
       const data = await response.json();
-      if (data.Response === 'True') {
+      if (data.Response === 'True' && Array.isArray(data.Search)) {
         const validMovies = data.Search.filter(
           (movie) => movie.Poster && movie.Poster !== 'N/A'
         );
@@ -32,10 +34,11 @@ export default function Categories() {
       } else {
         setCategoryMovies([]);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setCategoryMovies([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -44,44 +47,53 @@ export default function Categories() {
 
   return (
     <div className="home-container">
-      <h2 style={{ marginBottom: '20px', color: '#ffb703' }}>🐻 Cartoon Categories</h2>
-      
+      <h2 className="section-heading">Categories</h2>
+
       <div className="category-container">
-        {categories.map((cat) => (
+        {CATEGORIES.map((cat) => (
           <button
+            type="button"
             key={cat}
             onClick={() => loadCategory(cat)}
-            className="category-btn"
-            style={{
-              backgroundColor: selectedCategory === cat ? '#ffb703' : '#1a1a1a',
-              color: selectedCategory === cat ? '#000' : '#fff',
-              fontWeight: 'bold'
-            }}
+            className={`category-btn ${selectedCategory === cat ? 'active' : ''}`}
           >
-            🎬 {cat}
+            {cat}
           </button>
         ))}
       </div>
 
-      {loading && <h3 className="status-text">Loading {selectedCategory} movies...</h3>}
+      {loading ? (
+        <p className="status-text">Loading {selectedCategory}...</p>
+      ) : (
+        <div className="movies-grid">
+          {categoryMovies.map((movie) => {
+            const saved = isInWatchlist(movie.imdbID);
+            return (
+              <div key={movie.imdbID} className="movie-card">
+                <Link to={`/movie/${movie.imdbID}`} className="movie-card-link">
+                  <img
+                    src={movie.Poster}
+                    alt={movie.Title}
+                    className="movie-poster"
+                  />
+                  <div className="movie-info">
+                    <h4 className="movie-title">{movie.Title}</h4>
+                    <small className="movie-year">{movie.Year}</small>
+                  </div>
+                </Link>
 
-      <div className="movies-grid">
-        {!loading && categoryMovies.map((movie) => (
-          <Link to={`/movie/${movie.imdbID}`} key={movie.imdbID} className="movie-card-link">
-            <div className="movie-card">
-              <img
-                src={movie.Poster}
-                alt={movie.Title}
-                className="movie-poster"
-              />
-              <div className="movie-info">
-                <h4 className="movie-title">{movie.Title}</h4>
-                <small className="movie-year">{movie.Year}</small>
+                <button
+                  type="button"
+                  className={`watchlist-btn ${saved ? 'saved' : ''}`}
+                  onClick={() => toggleWatchlist(movie)}
+                >
+                  {saved ? '✓ Saved' : '+ Watchlist'}
+                </button>
               </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

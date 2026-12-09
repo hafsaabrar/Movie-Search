@@ -1,33 +1,119 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background-color: #f4f6f9;
+  color: #111827;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-shell.dark-mode {
+  background-color: #0d0f14;
+  color: #f9fafb;
+}
+
 .navbar {
-  padding: 18px 40px;
-  background-color: #0b0b0b;
+  padding: 16px 28px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #222;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dark-mode .navbar {
+  background-color: #14171f;
+  border-bottom-color: #252a37;
 }
 
 .brand-logo {
-  color: #ffb703;
-  font-size: 26px;
-  font-weight: bold;
+  color: #d97706;
+  font-size: 23px;
+  font-weight: 700;
   text-decoration: none;
+}
+
+.dark-mode .brand-logo {
+  color: #ffb703;
 }
 
 .nav-links {
   display: flex;
-  gap: 25px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .nav-link {
-  color: #fff;
+  color: #4b5563;
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
 }
 
-.nav-item {
-  color: #777;
+.dark-mode .nav-link {
+  color: #9ca3af;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.dark-mode .nav-link:hover,
+.dark-mode .nav-link.active {
+  background-color: #252a37;
+  color: #ffffff;
+}
+
+.theme-btn {
+  padding: 7px 14px;
+  border-radius: 18px;
+  border: 1px solid #d1d5db;
+  background-color: #f9fafb;
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  font-size: 15px;
+}
+
+.dark-mode .theme-btn {
+  background-color: #252a37;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+.page-main {
+  padding-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    font-size: 20px;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 6px;
+    order: 3;
+  }
+
+  .nav-link {
+    font-size: 12.5px;
+    padding: 5px 9px;
+  }
 }

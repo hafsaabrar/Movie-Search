@@ -2,43 +2,54 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
 
-export default function Home() {
+const CATEGORIES = [
+  'Kung Fu Panda',
+  'The Lion King',
+  'Madagascar',
+  'Zootopia',
+  'Ice Age',
+  'Finding Nemo',
+  'Garfield',
+  'Paddington',
+];
+
+export default function Home({ toggleWatchlist, isInWatchlist }) {
   const [searchTerm, setSearchTerm] = useState('Kung Fu Panda');
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const categories = [
-    'Kung Fu Panda', 
-    'The Lion King', 
-    'Madagascar', 
-    'Zootopia', 
-    'Ice Age', 
-    'Finding Nemo', 
-    'Garfield', 
-    'Paddington'
-  ];
-
   const fetchMovies = async (query) => {
-    if (!query) return;
+    const cleanQuery = (query || '').trim();
+    if (!cleanQuery) return;
+
     setLoading(true);
     setError('');
+
     try {
-      const response = await fetch(`https://www.omdbapi.com/?s=${query}&type=movie&apikey=trilogy`);
+      const response = await fetch(
+        `https://www.omdbapi.com/?s=${encodeURIComponent(cleanQuery)}&type=movie&apikey=trilogy`
+      );
       const data = await response.json();
-      if (data.Response === 'True') {
+
+      if (data.Response === 'True' && Array.isArray(data.Search)) {
         const validMovies = data.Search.filter(
           (movie) => movie.Poster && movie.Poster !== 'N/A'
         );
         setMovies(validMovies);
+        if (validMovies.length === 0) {
+          setError('No posters found for this search.');
+        }
       } else {
-        setError('No cartoon movies found. Try another search!');
+        setError('No movies found. Try another title.');
         setMovies([]);
       }
-    } catch (err) {
-      setError('Something went wrong. Try again!');
+    } catch {
+      setError('Could not load movies. Please try again.');
+      setMovies([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -50,20 +61,14 @@ export default function Home() {
     fetchMovies(searchTerm);
   };
 
-  const handleImageError = (e) => {
-    e.target.style.display = 'none';
-  };
-
   return (
     <div className="home-container">
-      <h2 style={{ textAlign: 'center', color: '#ffb703', marginBottom: '20px' }}>
-        Fun Animated & Animal Movies
-      </h2>
+      <h2 className="section-heading">Animated & Family Movies</h2>
 
       <form onSubmit={handleSearch} className="search-form">
         <input
           type="text"
-          placeholder="Search cartoons (e.g. Tom and Jerry, Rio)..."
+          placeholder="Search movie title..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="search-input"
@@ -74,40 +79,54 @@ export default function Home() {
       </form>
 
       <div className="category-container">
-        {categories.map((cat) => (
+        {CATEGORIES.map((cat) => (
           <button
+            type="button"
             key={cat}
-            onClick={() => { setSearchTerm(cat); fetchMovies(cat); }}
-            className="category-btn"
+            onClick={() => {
+              setSearchTerm(cat);
+              fetchMovies(cat);
+            }}
+            className={`category-btn ${searchTerm === cat ? 'active' : ''}`}
           >
             {cat}
           </button>
         ))}
       </div>
 
-      {loading && <h3 className="status-text">Searching fun movies...</h3>}
-      {error && <h3 className="error-text">{error}</h3>}
+      {loading && <p className="status-text">Loading movies...</p>}
+      {error && !loading && <p className="error-text">{error}</p>}
 
-      <div className="movies-grid">
-        {!loading && movies.map((movie) => (
-          <Link to={`/movie/${movie.imdbID}`} key={movie.imdbID} className="movie-card-link">
-            <div className="movie-card">
-              {movie.Poster && movie.Poster !== 'N/A' && (
-                <img
-                  src={movie.Poster}
-                  alt={movie.Title}
-                  className="movie-poster"
-                  onError={handleImageError}
-                />
-              )}
-              <div className="movie-info">
-                <h4 className="movie-title">{movie.Title}</h4>
-                <small className="movie-year">{movie.Year}</small>
+      {!loading && (
+        <div className="movies-grid">
+          {movies.map((movie) => {
+            const saved = isInWatchlist(movie.imdbID);
+            return (
+              <div key={movie.imdbID} className="movie-card">
+                <Link to={`/movie/${movie.imdbID}`} className="movie-card-link">
+                  <img
+                    src={movie.Poster}
+                    alt={movie.Title}
+                    className="movie-poster"
+                  />
+                  <div className="movie-info">
+                    <h4 className="movie-title">{movie.Title}</h4>
+                    <small className="movie-year">{movie.Year}</small>
+                  </div>
+                </Link>
+
+                <button
+                  type="button"
+                  className={`watchlist-btn ${saved ? 'saved' : ''}`}
+                  onClick={() => toggleWatchlist(movie)}
+                >
+                  {saved ? '✓ Saved' : '+ Watchlist'}
+                </button>
               </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
