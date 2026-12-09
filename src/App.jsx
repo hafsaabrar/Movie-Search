@@ -4,7 +4,7 @@ import Home from './components/Home';
 import MovieDetails from './components/MovieDetails';
 import Trending from './components/Trending';
 import Categories from './components/Categories';
-import Watchlist from './components/Watchlist';
+import Watchlist from './components/WatchList';
 import './App.css';
 
 export default function App() {
