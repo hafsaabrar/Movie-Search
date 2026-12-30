@@ -1,28 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, NavLink } from 'react-router-dom';
-import Home from './components/Home';
-import MovieDetails from './components/MovieDetails';
-import Trending from './components/Trending';
-import Categories from './components/Categories';
-import Watchlist from './components/WatchList';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import TrendingPage from './pages/TrendingPage';
+import CategoriesPage from './pages/CategoriesPage';
+import WatchlistPage from './pages/WatchlistPage';
+import MovieDetailsPage from './pages/MovieDetailsPage';
 import './App.css';
 
 export default function App() {
   const [watchlist, setWatchlist] = useState(() => {
-    const saved = localStorage.getItem('movieflix_watchlist');
+    const saved = localStorage.getItem('movie_app_watchlist');
     return saved ? JSON.parse(saved) : [];
   });
 
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('movieflix_theme') === 'dark';
+    return localStorage.getItem('movie_app_theme') === 'dark';
   });
 
   useEffect(() => {
-    localStorage.setItem('movieflix_watchlist', JSON.stringify(watchlist));
+    localStorage.setItem('movie_app_watchlist', JSON.stringify(watchlist));
   }, [watchlist]);
 
   useEffect(() => {
-    localStorage.setItem('movieflix_theme', darkMode ? 'dark' : 'light');
+    localStorage.setItem('movie_app_theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
   const toggleWatchlist = (movie) => {
@@ -51,84 +53,65 @@ export default function App() {
   return (
     <Router>
       <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
-        <nav className="navbar">
-          <Link to="/" className="brand-logo">
-            MovieFlix
-          </Link>
+        <div className="app-container">
+          <Navbar
+            watchlistCount={watchlist.length}
+            darkMode={darkMode}
+            onToggleTheme={() => setDarkMode((prev) => !prev)}
+          />
 
-          <div className="nav-links">
-            <NavLink to="/" end className="nav-link">
-              Home
-            </NavLink>
-            <NavLink to="/trending" className="nav-link">
-              Trending
-            </NavLink>
-            <NavLink to="/categories" className="nav-link">
-              Categories
-            </NavLink>
-            <NavLink to="/watchlist" className="nav-link">
-              Watchlist ({watchlist.length})
-            </NavLink>
-          </div>
+          <main className="page-main">
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomePage
+                    toggleWatchlist={toggleWatchlist}
+                    isInWatchlist={isInWatchlist}
+                  />
+                }
+              />
+              <Route
+                path="/trending"
+                element={
+                  <TrendingPage
+                    toggleWatchlist={toggleWatchlist}
+                    isInWatchlist={isInWatchlist}
+                  />
+                }
+              />
+              <Route
+                path="/categories"
+                element={
+                  <CategoriesPage
+                    toggleWatchlist={toggleWatchlist}
+                    isInWatchlist={isInWatchlist}
+                  />
+                }
+              />
+              <Route
+                path="/watchlist"
+                element={
+                  <WatchlistPage
+                    watchlist={watchlist}
+                    toggleWatchlist={toggleWatchlist}
+                  />
+                }
+              />
+              <Route
+                path="/movie/:id"
+                element={
+                  <MovieDetailsPage
+                    toggleWatchlist={toggleWatchlist}
+                    isInWatchlist={isInWatchlist}
+                  />
+                }
+              />
+            </Routes>
+          </main>
 
-          <button
-            type="button"
-            className="theme-btn"
-            onClick={() => setDarkMode((prev) => !prev)}
-          >
-            {darkMode ? '☀️ Light' : '🌙 Dark'}
-          </button>
-        </nav>
-
-        <main className="page-main">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <Home
-                  toggleWatchlist={toggleWatchlist}
-                  isInWatchlist={isInWatchlist}
-                />
-              }
-            />
-            <Route
-              path="/movie/:id"
-              element={
-                <MovieDetails
-                  toggleWatchlist={toggleWatchlist}
-                  isInWatchlist={isInWatchlist}
-                />
-              }
-            />
-            <Route
-              path="/trending"
-              element={
-                <Trending
-                  toggleWatchlist={toggleWatchlist}
-                  isInWatchlist={isInWatchlist}
-                />
-              }
-            />
-            <Route
-              path="/categories"
-              element={
-                <Categories
-                  toggleWatchlist={toggleWatchlist}
-                  isInWatchlist={isInWatchlist}
-                />
-              }
-            />
-            <Route
-              path="/watchlist"
-              element={
-                <Watchlist
-                  watchlist={watchlist}
-                  toggleWatchlist={toggleWatchlist}
-                />
-              }
-            />
-          </Routes>
-        </main>
+          <Footer />
+        </div>
       </div>
     </Router>
   );

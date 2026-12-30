@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import './MovieDetails.css';
 
-export default function MovieDetails({ toggleWatchlist, isInWatchlist }) {
+export default function MovieDetailsPage({ toggleWatchlist, isInWatchlist }) {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +60,7 @@ export default function MovieDetails({ toggleWatchlist, isInWatchlist }) {
 
         <div className="details-body">
           <h1 className="details-title">{movie.Title}</h1>
-          <p className="details-rating">⭐ {movie.imdbRating} / 10</p>
+          <p className="details-rating">IMDb Rating: {movie.imdbRating} / 10</p>
 
           <p className="details-meta">
             <strong>Genre:</strong> {movie.Genre}
@@ -79,7 +78,7 @@ export default function MovieDetails({ toggleWatchlist, isInWatchlist }) {
             className={`detail-watchlist-btn ${saved ? 'saved' : ''}`}
             onClick={() => toggleWatchlist(movie)}
           >
-            {saved ? '✓ In Watchlist' : '+ Add to Watchlist'}
+            {saved ? 'In Watchlist' : '+ Add to Watchlist'}
           </button>
         </div>
       </div>
